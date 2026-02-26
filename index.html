@@ -94,30 +94,49 @@
     });
 
     function addRecord() {
-        const dateValue = document.getElementById("date").value;
-        const amIn = document.getElementById("amIn").value;
-        const amOut = document.getElementById("amOut").value;
-        const pmIn = document.getElementById("pmIn").value;
-        const pmOut = document.getElementById("pmOut").value;
+    const dateValue = document.getElementById("date").value;
+    const amIn = document.getElementById("amIn").value;
+    const amOut = document.getElementById("amOut").value;
+    const pmIn = document.getElementById("pmIn").value;
+    const pmOut = document.getElementById("pmOut").value;
 
-        if (!dateValue) return alert("Please select a date.");
-        if ((!amIn || !amOut) && (!pmIn || !pmOut)) return alert("Please complete at least one session.");
-
-        let totalMinutes = 0;
-        if (amIn && amOut) totalMinutes += calculateMinutes(amIn, amOut);
-        if (pmIn && pmOut) totalMinutes += calculateMinutes(pmIn, pmOut);
-
-        const newRecord = {
-            id: Date.now(),
-            date: dateValue,
-            amIn, amOut, pmIn, pmOut,
-            minutes: totalMinutes
-        };
-
-        records.push(newRecord);
-        saveAndRefresh();
-        clearInputs();
+    if (!dateValue) {
+        alert("Please select a date.");
+        return;
     }
+
+    let totalMinutes = 0;
+    if (amIn && amOut) totalMinutes += calculateMinutes(amIn, amOut);
+    if (pmIn && pmOut) totalMinutes += calculateMinutes(pmIn, pmOut);
+
+    if (totalMinutes <= 0) {
+        alert("Please enter valid times (Time Out must be after Time In).");
+        return;
+    }
+
+    const newRecord = {
+        id: Date.now(),
+        date: dateValue,
+        amIn: amIn || "",
+        amOut: amOut || "",
+        pmIn: pmIn || "",
+        pmOut: pmOut || "",
+        minutes: totalMinutes
+    };
+
+    records.push(newRecord);
+    
+    // Combined saving and rendering for better reliability
+    try {
+        localStorage.setItem("dtrRecords", JSON.stringify(records));
+        renderTable();
+        updateSummary();
+        clearInputs();
+        console.log("Record saved successfully!");
+    } catch (e) {
+        alert("Storage is full or disabled. Please disable Private Mode.");
+    }
+}
 
     function renderTable() {
     const table = document.getElementById("dtrTable");
