@@ -1,0 +1,167 @@
+/* Modern Minimalist Green Theme */
+:root {
+    --primary-green: #2d6a4f;    /* Deep Forest */
+    --accent-green: #74c69d;     /* Soft Sage */
+    --light-bg: #f8faf9;         /* Off-white Mint */
+    --card-bg: #ffffff;
+    --text-main: #1a1c1a;
+    --text-muted: #6a736d;
+    --border-color: #e2e8e4;
+}
+
+body {
+    background: var(--light-bg);
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--text-main);
+    font-size: 14px;
+    letter-spacing: -0.01em;
+}
+
+.app-container {
+    margin-top: 60px;
+}
+
+/* Header Refinement */
+.brand-header h2 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    font-size: 24px;
+    color: var(--primary-green);
+}
+
+.brand-line {
+    width: 24px; /* Shorter, modern line */
+    height: 3px;
+    background: var(--accent-green);
+    margin: 8px auto 0;
+    border-radius: 2px;
+}
+
+/* Card - Flat Design with Subtle Border */
+.card-custom {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 28px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+/* Form Elements */
+.form-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.form-control {
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: var(--accent-green);
+    box-shadow: 0 0 0 3px rgba(116, 198, 157, 0.15);
+    outline: none;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-green);
+    border: none;
+    color: #ffffff;
+    border-radius: 6px;
+    font-weight: 600;
+    padding: 10px;
+    transition: transform 0.1s ease, background 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: #1b4332;
+    transform: translateY(-1px);
+}
+
+/* Summary Box - Clean Mint Tint */
+.summary-box {
+    background: #f0f7f4;
+    border: 1px solid #d8eadd;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.summary-box strong {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.summary-box span {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-green);
+}
+
+/* Table - Minimalist Rows */
+.table {
+    font-size: 14px;
+    border-collapse: separate;
+    border-spacing: 0 8px; /* Creates "floating" row effect if desired */
+}
+
+.table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+}
+
+/* Status Buttons */
+.btn-warning, .btn-danger {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+/* Status Buttons - Refined Blue and Red */
+.btn-warning, .btn-danger {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease;
+}
+
+/* Updated Edit Button (Blue) */
+.btn-warning {
+    background-color: #eef2ff; /* Very light indigo/blue */
+    color: #4361ee;            /* Modern blue */
+    border: 1px solid #dbe4ff;
+}
+
+.btn-warning:hover {
+    background-color: #4361ee;
+    color: #ffffff;
+}
+
+/* Updated Delete Button (Red) */
+.btn-danger {
+    background-color: #fff5f5; /* Very light red/rose */
+    color: #e63946;            /* Modern red */
+    border: 1px solid #ffe3e3;
+}
+
+.btn-danger:hover {
+    background-color: #e63946;
+    color: #ffffff;
+}

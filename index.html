@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OJT Time Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container app-container">
+
+    <div class="text-center brand-header mb-5">
+        <h2>Time Record</h2>
+        <div class="brand-line"></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card-custom">
+                <h6 class="mb-4" style="font-weight:700; color: #2d6a4f;">Add New Entry</h6>
+
+                <div class="mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="date" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Morning Session</label>
+                    <div class="d-flex gap-2">
+                        <input type="time" id="amIn" class="form-control" title="Time In">
+                        <input type="time" id="amOut" class="form-control" title="Time Out">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Afternoon Session</label>
+                    <div class="d-flex gap-2">
+                        <input type="time" id="pmIn" class="form-control" title="Time In">
+                        <input type="time" id="pmOut" class="form-control" title="Time Out">
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button class="btn btn-primary" onclick="addRecord()">Save Record</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card-custom">
+                
+                <div class="summary-box d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>Total Hours Rendered</strong><br>
+                        <span id="totalHours">0 hour(s) 0 minute(s)</span>
+                    </div>
+                    <div class="text-end">
+                        <strong>Remaining Balance</strong><br>
+                        <span id="remainingHours">600 hour(s) 0 minute(s)</span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>AM Session</th>
+                                <th>PM Session</th>
+                                <th>Duration</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dtrTable">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const GOAL_MINUTES = 600 * 60;
+    let records = JSON.parse(localStorage.getItem("dtrRecords")) || [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+        renderTable();
+        updateSummary();
+    });
+
+    function addRecord() {
+        const dateValue = document.getElementById("date").value;
+        const amIn = document.getElementById("amIn").value;
+        const amOut = document.getElementById("amOut").value;
+        const pmIn = document.getElementById("pmIn").value;
+        const pmOut = document.getElementById("pmOut").value;
+
+        if (!dateValue) return alert("Please select a date.");
+        if ((!amIn || !amOut) && (!pmIn || !pmOut)) return alert("Please complete at least one session.");
+
+        let totalMinutes = 0;
+        if (amIn && amOut) totalMinutes += calculateMinutes(amIn, amOut);
+        if (pmIn && pmOut) totalMinutes += calculateMinutes(pmIn, pmOut);
+
+        const newRecord = {
+            id: Date.now(),
+            date: dateValue,
+            amIn, amOut, pmIn, pmOut,
+            minutes: totalMinutes
+        };
+
+        records.push(newRecord);
+        saveAndRefresh();
+        clearInputs();
+    }
+
+    function renderTable() {
+    const table = document.getElementById("dtrTable");
+    table.innerHTML = "";
+
+    // Sort records: Oldest date at the top, Newest at the bottom
+    records.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        records.forEach(record => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td style="font-weight:500;">${formatDate(record.date)}</td>
+                <td>${record.amIn ? formatTime(record.amIn) + " - " + formatTime(record.amOut) : "-"}</td>
+                <td>${record.pmIn ? formatTime(record.pmIn) + " - " + formatTime(record.pmOut) : "-"}</td>
+                <td style="font-weight:600; color:#2d6a4f;">${formatMinutes(record.minutes)}</td>
+                <td class="text-end">
+                    <button class="btn btn-warning me-1" onclick="editRecord(${record.id})">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteRecord(${record.id})">Delete</button>
+                </td>
+            `;
+            table.appendChild(row);
+        });
+    }
+
+    function deleteRecord(id) {
+        if(confirm("Are you sure you want to delete this record?")) {
+            records = records.filter(r => r.id !== id);
+            saveAndRefresh();
+        }
+    }
+
+    function editRecord(id) {
+        const record = records.find(r => r.id === id);
+        document.getElementById("date").value = record.date;
+        document.getElementById("amIn").value = record.amIn;
+        document.getElementById("amOut").value = record.amOut;
+        document.getElementById("pmIn").value = record.pmIn;
+        document.getElementById("pmOut").value = record.pmOut;
+        
+        // Remove temporarily for editing
+        records = records.filter(r => r.id !== id);
+        saveAndRefresh();
+    }
+
+    function calculateMinutes(start, end) {
+        const s = new Date(`1970-01-01T${start}:00`);
+        const e = new Date(`1970-01-01T${end}:00`);
+        return Math.max(0, (e - s) / (1000 * 60));
+    }
+
+    function formatMinutes(minutes) {
+        const h = Math.floor(minutes / 60);
+        const m = Math.floor(minutes % 60);
+        return `${h}h ${m}m`;
+    }
+
+    function formatTime(time) {
+        if (!time) return "";
+        let [h, m] = time.split(":");
+        let ampm = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        return `${h}:${m} ${ampm}`;
+    }
+
+    function formatDate(dateStr) {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function updateSummary() {
+        const totalMinutes = records.reduce((sum, r) => sum + r.minutes, 0);
+        const remainingMinutes = Math.max(0, GOAL_MINUTES - totalMinutes);
+        document.getElementById("totalHours").innerText = formatMinutes(totalMinutes);
+        document.getElementById("remainingHours").innerText = formatMinutes(remainingMinutes);
+    }
+
+    function saveAndRefresh() {
+        localStorage.setItem("dtrRecords", JSON.stringify(records));
+        renderTable();
+        updateSummary();
+    }
+
+    function clearInputs() {
+        ['date', 'amIn', 'amOut', 'pmIn', 'pmOut'].forEach(id => document.getElementById(id).value = "");
+    }
+</script>
+
+</body>
+</html>
